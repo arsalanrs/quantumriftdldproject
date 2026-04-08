@@ -1,0 +1,28 @@
+You are helping with an FPGA Verilog project “Quantum Rift” (Basys-3, VGA 640×480@60, ISE/Vivado).
+
+GOAL
+- Geometry-Dash-style auto-scrolling level: fixed screen-X player, world_offset scrolls the map (see gd_world_scroller.v, gd_level_rom.v).
+- Inputs: Pmod JB = digital arcade stick (active-low, COM→GND), BTNC = start, IR on JA for projectiles.
+- Top: quantum_rift_top.v. Physics: gd_physics.v (cube/ship/ball, quantum_mode flips gravity).
+
+PROBLEM (USER REPORT)
+- Jump feels far too late vs obstacles (e.g. blue hazard / spikes): character scrolls into hazard before jump registers.
+- Suspected causes addressed in-tree: (1) long debounce on stick, (2) jump only sampled on vsync with edge on up_prev, (3) NBA ordering where ground snap vel_y<=0 cancelled JUMP_IMP, (4) spawn not grounded (POSQ_SPAWN).
+
+WHAT TO VERIFY / TUNE
+1) Confirm clk is really 100 MHz (quantum_rift.xdc create_clock period 10 ns). If clk is slower, debounce cycle counts map to real seconds as CYCLES/f_clk.
+2) digital_arcade_joystick.v: ARCADE_VERT_CYCLES (U/D) vs ARCADE_HORIZ_CYCLES (L/R). Too low → switch bounce / double jumps; too high → lag.
+3) gd_physics.v: cube mode uses grounded && move_up (hold) to re-apply JUMP_IMP each vsync while on the floor so chained hops work; cube_hold_jump prevents ground-snap from cancelling that impulse.
+4) vga_runner / collision: tile types for “blue” hazard — ensure lethal vs cosmetic matches design intent.
+5) Sim: make -C sim with -DSIMULATION; tb_quantum_rift_top.v drives jb_*_n.
+
+FILES THAT MATTER
+- design/quantum_rift_top.v, gd_physics.v, gd_collision.v, gd_world_scroller.v, gd_level_rom.v
+- design/digital_arcade_joystick.v, debounce.v, vga_runner.v
+- design/quantum_rift.xdc, sim/Makefile
+
+DELIVERABLES IF YOU CHANGE RTL
+- Keep cube/ship/ball behavior documented in comments.
+- Preserve synthesis-friendly style (no delays in synthesized paths except debounce counters).
+
+This zip is a snapshot of the repo for you to patch and return a unified diff or full updated files.

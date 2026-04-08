@@ -1,0 +1,31 @@
+Quantum Rift — VGA roadmap (HUD + parallax baseline now in vga_runner.v)
+========================================================================
+
+Implemented
+-----------
+- Top HUD strip: score (shots, 3 digits), ammo (2 digits), ammo bar,
+  quantum indicator (red block), play indicator (green dot when game_en).
+- Parallax: three vertical bands scroll horizontal stripe patterns at
+  different speeds (parallax_far/mid/near); floor band also scrolls.
+
+Recommendation (pick one next)
+--------------------------------
+1) HUD-only (lower risk, high demo value)
+   - Add a small bitmap font or 5x7 digit glyphs in BRAM for score, ammo text,
+     mode label ("NORM"/"QUANT"), optional timer digits.
+   - Keep current rectangle sprites; draw HUD in a fixed screen region (e.g. top
+     24–40 px) in vga_runner.v or a thin overlay module.
+
+2) Pseudo-3D / parallax (higher effort)
+   - Per-scanline or per-band scroll offset tables; scale obstacle height from
+     slot_dist lookup; optional second background layer.
+   - Still 2D logic in runner_obstacles; VGA only changes draw math.
+
+BRAM ballpark (Artix-7, rough)
+------------------------------
+- 5x7 font 16 chars: 16*7 bytes ~ 112 B (rounding to 1 BRAM18 partial).
+- Full 16x16 tile set 64 tiles x 32 B = 2 KB (one BRAM18).
+- 640x480 framebuffer RGB8 would be ~900 KB — not used; prefer tile/sprite
+   compositor like today.
+
+Next step after HUD: art pass (tile indices per lane/theme), then fake depth.

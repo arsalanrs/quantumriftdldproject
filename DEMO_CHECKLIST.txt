@@ -1,0 +1,44 @@
+Quantum Rift — Milestone 1 hardware demo checklist (Basys-3)
+==============================================================
+
+Project layout
+--------------
+• design/ — RTL (.v) + quantum_rift.xdc (Vivado sources)
+• sim/    — testbenches, pmod_jstk_stub.v, Makefile, sim README
+
+Before lab
+----------
+[ ] Program FPGA with latest bitstream (sources from design/).
+[ ] IR sensor DO → PMOD JA pin 1 (J1), VCC/GND to JA 3V3/GND. Adjust pot for ~10–15 cm.
+[ ] PmodJSTK on JB; passive buzzer on JC1 (K17) if used.
+[ ] Slide sw[15] DOWN for run, UP to reset synchronously.
+[ ] sw[2:0] = flip period: 0=8s, 1=5s, 2=3s, 3=2s, 4=1s, 5=0.5s (at ~60 Hz tick).
+
+Boot flow
+---------
+1. Hold sw[15] UP briefly, then DOWN (release reset).
+2. Press btnC (center) ~1 s after release — debounce is ~20 ms; wait for title → play.
+
+What to show (logic + peripherals)
+-----------------------------------
+[ ] Joystick: move stick — default 7-seg view (sw[14:12]=0) shows mode/level/shots hex;
+    or set sw[14:12]=4 or 5 to show raw joy_x / joy_y.
+[ ] Jump: PmodJSTK btn1 — player state changes; use view 1 or 2 for position (hex).
+[ ] IR: wave hand over sensor — shot count on digits 2–3 increases; LED15 pulses with shot_active.
+[ ] Dimension timer: LEDs fill countdown bar; when empty, flash + buzz ~20 ms + quantum_mode toggles
+    (LED bar tint + VGA stub color if monitor attached).
+[ ] Quantum gravity: in quantum_mode, vertical motion reverses (watch player_y on view 2).
+[ ] Death demo: with sw[0] UP while in PLAY, col_lethal forces death → DEAD state → respawn.
+
+FSMs to mention on rubric / video
+---------------------------------
+• mode_controller — TITLE / PLAY / DEAD / WIN (Moore).
+• physics_engine — IDLE / AIRBORNE / GROUNDED / DEAD_ST + fixed-point integrator (Moore).
+• dimension_timer — RUN countdown / FLASH flip (Moore).
+• projectile_fsm — shot counter + timed shot_active (Moore).
+• ir_sensor — synchroniser + stable debounce + edge detect.
+• seg_scanner — time-multiplexed display (implicit Mealy-style outputs vs. scan counter).
+
+Milestone 2 next
+----------------
+Replace 60 Hz divider with VGA vsync; real tile collision instead of stub bounds; full renderer.

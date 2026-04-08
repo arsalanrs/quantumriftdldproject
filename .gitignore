@@ -1,0 +1,14 @@
+# Never commit secrets
+githubtoen
+*.token
+.env
+
+# Simulation artifacts
+*.vcd
+*.vvp
+sim/sim.vvp
+sim/sim_timer.vvp
+
+# OS / editor
+.DS_Store
+.cursor/
